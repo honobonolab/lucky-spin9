@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ラッキースピン9（LUCKY SPIN 9）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    background: #08080a; color: #e8e2d2; min-height: 100vh; padding: 14px 10px 26px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .045;
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="160" height="160" filter="url(%23n)"/></svg>');
+  }
+
+  /* ===== 筐体：濃いグレー/黒ベース＋金トリムの厚いベゼル（3層） ===== */
+  .cabinet {
+    position: relative; z-index: 1; width: 100%; max-width: 442px; border-radius: 4px;
+    padding: 13px 12px 13px;
+    background: linear-gradient(180deg, #333338 0%, #1b1b1f 30%, #101013 100%);
+    box-shadow:
+      inset 0 0 0 2px #000,
+      inset 0 0 0 5px #45454c,
+      inset 0 0 0 7px #060607,
+      inset 0 -14px 22px rgba(0,0,0,.65),
+      0 16px 30px rgba(0,0,0,.8);
+  }
+  .cabinet::before {
+    content: ""; position: absolute; inset: 9px; border-radius: 2px; pointer-events: none;
+    border: 1px solid rgba(176,141,60,.55);
+  }
+  .cabinet::after {
+    content: ""; position: absolute; inset: 0; border-radius: 4px; pointer-events: none; opacity: .05; z-index: 3;
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="140" height="140" filter="url(%23n)"/></svg>');
+  }
+  .screw {
+    position: absolute; width: 13px; height: 13px; border-radius: 50%; z-index: 4;
+    background: radial-gradient(circle at 38% 32%, #d9d9de, #76767d 55%, #2a2a2e 95%);
+    box-shadow: inset 0 -1px 2px rgba(0,0,0,.7), 0 1px 1px rgba(0,0,0,.6);
+  }
+  .screw::before {
+    content: ""; position: absolute; left: 1px; right: 1px; top: 50%; height: 2px; margin-top: -1px;
+    background: rgba(12,12,14,.85); border-radius: 1px;
+  }
+  .screw.tl { top: 6px; left: 6px; } .screw.tl::before { transform: rotate(24deg); }
+  .screw.tr { top: 6px; right: 6px; } .screw.tr::before { transform: rotate(97deg); }
+  .screw.bl { bottom: 6px; left: 6px; } .screw.bl::before { transform: rotate(-38deg); }
+  .screw.br { bottom: 6px; right: 6px; } .screw.br::before { transform: rotate(63deg); }
+
+  /* ===== 上部トンネル帯（倍率ラベル＋追いかけ点灯ランプ） ===== */
+  .tunnel {
+    position: relative; margin: 1px 2px 8px; padding: 15px 16px 9px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(180deg, #1a1a20, #0b0b0f);
+    border: 1px solid #000; border-radius: 90px 90px 3px 3px / 44px 44px 3px 3px;
+    box-shadow: inset 0 0 0 1px #33333a, inset 0 12px 18px rgba(0,0,0,.85), inset 0 -4px 8px rgba(0,0,0,.7);
+  }
+  .t-label {
+    position: absolute; top: 3px; left: 50%; transform: translateX(-50%);
+    font-size: 7.5px; letter-spacing: .32em; color: #8f887a; white-space: nowrap;
+  }
+  .tunnel .mult { font-family: "Courier New", monospace; font-weight: 900; font-size: 15px; color: #e8dfc8; letter-spacing: .5px; }
+  .t-lamp {
+    width: 11px; height: 11px; border-radius: 50%; flex: none;
+    background: radial-gradient(circle at 42% 38%, #6b4a22, #38260e 78%);
+    box-shadow: inset 0 0 0 2px #55555e, inset 0 -1px 2px #000;
+    animation: tchase 1.6s steps(1, end) infinite;
+  }
+  @keyframes tchase {
+    0%, 40% {
+      background: radial-gradient(circle at 42% 38%, var(--lit, #ffd76a), #8a5a10 78%);
+      box-shadow: inset 0 0 0 2px #55555e, 0 0 9px var(--lit, #ffd76a);
+    }
+    41%, 100% {
+      background: radial-gradient(circle at 42% 38%, #6b4a22, #38260e 78%);
+      box-shadow: inset 0 0 0 2px #55555e, inset 0 -1px 2px #000;
+    }
+  }
+
+  /* ===== タイトルガラス ===== */
+  .marquee {
+    position: relative; text-align: center; padding: 13px 8px 11px; margin-bottom: 9px;
+    background: linear-gradient(180deg, #5c0f16, #7d1420 55%, #43090f);
+    border: 1px solid #000; border-radius: 3px;
+    box-shadow: inset 0 0 0 2px rgba(240,201,144,.30), inset 0 -14px 22px rgba(0,0,0,.5), inset 0 8px 14px rgba(0,0,0,.35);
+  }
+  h1 {
+    font-family: "Dela Gothic One", "Hiragino Kaku Gothic ProN", sans-serif;
+    font-size: 29px; font-weight: 400; letter-spacing: 2px; color: #f7ead0; margin: 0;
+    text-shadow: 2px 2px 0 #2a0508, -1px -1px 0 #2a0508, 1px -1px 0 #2a0508, -1px 1px 0 #2a0508, 0 3px 0 rgba(0,0,0,.35);
+  }
+  .sub { margin-top: 4px; font-size: 9.5px; letter-spacing: .34em; color: #f0c9a0; text-transform: uppercase; }
+
+  /* ===== モニタ部パネル（単色寄り） ===== */
+  .machine {
+    background: #1d1f24; border: 1px solid #000; border-radius: 3px; padding: 10px;
+    box-shadow: inset 0 0 0 1px #34363c, inset 0 -10px 18px rgba(0,0,0,.45);
+  }
+
+  /* ===== 7セグ表示（スモーク赤アクリル＋ゴースト） ===== */
+  .status { display: flex; gap: 6px; margin-bottom: 8px; }
+  .stat {
+    flex: 1; background: linear-gradient(180deg, #220606, #120202);
+    border: 1px solid #000; border-radius: 3px; padding: 4px 9px 6px;
+    box-shadow: inset 0 2px 10px #000, inset 0 0 0 1px rgba(255,90,50,.12);
+  }
+  .stat .label { font-size: 9px; letter-spacing: .22em; color: #c8b28a; text-transform: uppercase; }
+  .seg { position: relative; text-align: right; font-family: "Courier New", ui-monospace, monospace; font-weight: 700; font-size: 21px; line-height: 1.15; }
+  .seg .ghost { position: absolute; right: 0; top: 0; color: rgba(255,70,30,.10); }
+  .seg .value { position: relative; color: #ff5a26; text-shadow: 0 0 6px rgba(255,80,30,.55); }
+  .seg .value.win { color: #39e75f; text-shadow: 0 0 6px rgba(50,255,110,.5); }
+  .seg.betseg { font-size: 19px; }
+  .seg.betseg .value { color: #ffb52e; text-shadow: 0 0 6px rgba(255,160,20,.5); }
+  .seg.betseg .ghost { color: rgba(255,160,20,.10); }
+
+  .fs-banner {
+    display: none; text-align: center; font-weight: bold; font-size: 13.5px; color: #eaffea;
+    background: #0d5c2e; border: 1px solid #000; border-radius: 3px; padding: 5px; margin-bottom: 8px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
+  }
+  .fs-banner.on { display: block; }
+
+  /* ===== リール窓（一体の窓＋左右ラインランプ） ===== */
+  .reelwin {
+    position: relative; display: flex; padding: 8px 5px; margin-bottom: 9px;
+    background: #0b0b0d; border: 1px solid #000; border-radius: 3px;
+    box-shadow: inset 0 0 0 1px #2c2c31, inset 0 8px 18px rgba(0,0,0,.9), inset 0 -5px 12px rgba(0,0,0,.8);
+  }
+  .reelwin::after {
+    content: ""; position: absolute; inset: 0; border-radius: 3px; pointer-events: none; z-index: 6;
+    background: linear-gradient(112deg, rgba(255,255,255,0) 34%, rgba(255,255,255,.045) 44%, rgba(255,255,255,.09) 49%, rgba(255,255,255,.045) 54%, rgba(255,255,255,0) 64%);
+  }
+  .lamps { display: flex; flex-direction: column; justify-content: space-around; align-items: center; width: 25px; flex: none; padding: 3px 0; }
+  .lamp-pt {
+    width: 19px; height: 19px; border-radius: 50%; font-size: 10px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; color: #0d0d0f;
+    background: radial-gradient(circle at 42% 38%, #4c4438, #241f16 75%);
+    box-shadow: inset 0 0 0 2px #4a4a50, inset 0 -1px 2px #000;
+  }
+  .lamp-pt.on {
+    background: radial-gradient(circle at 42% 38%, #fff6c8, var(--c, #ffd23f) 60%, #7a5200);
+    box-shadow: inset 0 0 0 2px #55555e, 0 0 9px var(--c, #ffd23f); color: #20180a;
+  }
+  .grid {
+    flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: #3a372f; border: 1px solid #26231d;
+  }
+  .cell {
+    aspect-ratio: 1.08; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; padding: 4px 0 2px;
+    background: linear-gradient(180deg, #8f887a 0%, #cfc8b4 13%, #f3eddc 30%, #f8f3e4 50%, #f3eddc 70%, #c9c2ae 87%, #7e7768 100%);
+    box-shadow: inset 0 9px 12px rgba(38,32,18,.38), inset 0 -9px 12px rgba(38,32,18,.38);
+  }
+  .cell .sym { width: 63%; max-width: 56px; line-height: 0; position: relative; z-index: 2; }
+  .cell .sym svg { width: 100%; height: auto; display: block; }
+  .cell .name { font-size: 8.5px; color: #5c5540; font-weight: 700; letter-spacing: .08em; margin-top: 1px; position: relative; z-index: 2; }
+  .cell.center { box-shadow: inset 0 0 0 2px rgba(176,141,60,.65), inset 0 9px 12px rgba(38,32,18,.38), inset 0 -9px 12px rgba(38,32,18,.38); }
+  .cell.center::before {
+    content: "CENTER"; position: absolute; top: 2px; left: 50%; transform: translateX(-50%); z-index: 3;
+    font-size: 7px; font-weight: 900; letter-spacing: .14em; color: #8a6d1f;
+  }
+  .cell.spinning .sym { filter: blur(1.5px); animation: shake .08s infinite alternate; }
+  @keyframes shake { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+  .cell.landed .sym { animation: landBounce .32s cubic-bezier(.28, 2.4, .45, 1); }
+  @keyframes landBounce { 0% { transform: translateY(-6px); } 55% { transform: translateY(2px); } 100% { transform: translateY(0); } }
+  .cell.hit { animation: hitBg .38s steps(2, end) infinite; }
+  @keyframes hitBg {
+    50% { background: linear-gradient(180deg, #a89a6a 0%, #e8dfae 30%, #fffbe8 50%, #e8dfae 70%, #a89a6a 100%); }
+  }
+
+  .msg {
+    min-height: 38px; text-align: center; font-size: 13.5px; font-weight: bold; color: #e8dfc8;
+    display: flex; align-items: center; justify-content: center; padding: 2px 4px;
+  }
+  .msg.small { font-size: 12px; color: #9a958a; font-weight: normal; }
+
+  /* ===== 操作系（物理ボタン配置） ===== */
+  .controls { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .betbox { display: flex; align-items: center; gap: 5px; }
+  .printed-label { font-size: 9px; letter-spacing: .22em; color: #a49d8c; text-transform: uppercase; }
+  button { font-family: inherit; cursor: pointer; font-weight: bold; color: #fff; }
+  button:disabled { opacity: .4; cursor: default; }
+  .betbtn {
+    width: 34px; height: 34px; border-radius: 50%; padding: 0; font-size: 11px; font-weight: 900;
+    background: radial-gradient(circle at 38% 30%, #5a5a61, #26262b 72%);
+    border: 1px solid #000; color: #eee; box-shadow: 0 3px 0 #000, inset 0 1px 1px rgba(255,255,255,.35);
+  }
+  .betbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
+  .spin-wrap { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  #spinBtn {
+    width: 92px; height: 92px; border-radius: 50%; flex: none; padding: 6px;
+    font-size: 16px; font-weight: 900; letter-spacing: 2px; line-height: 1.3; color: #fff;
+    background: radial-gradient(circle at 38% 28%, #ff7a6a, #d81f26 55%, #8f0d12);
+    border: 2px solid #2a0203; text-shadow: 0 1px 1px rgba(0,0,0,.6);
+    box-shadow: 0 5px 0 #4a0508, inset 0 2px 3px rgba(255,255,255,.5), inset 0 -6px 10px rgba(60,0,0,.55);
+  }
+  #spinBtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #4a0508, inset 0 2px 3px rgba(255,255,255,.45), inset 0 -4px 8px rgba(60,0,0,.5); }
+  #spinBtn:disabled { filter: grayscale(.4) brightness(.7); transform: none; box-shadow: 0 3px 0 #4a0508; }
+
+  /* ===== ダブルダウン面 ===== */
+  .dd-panel {
+    display: none; background: #191b20; border: 2px solid #7d1420; border-radius: 3px;
+    padding: 10px; margin-bottom: 8px; text-align: center;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.8);
+  }
+  .dd-panel.on { display: block; }
+  .dd-panel .dd-title { color: #f0c9a0; font-weight: bold; font-size: 12.5px; letter-spacing: .14em; margin-bottom: 7px; }
+  .dd-vs { display: flex; justify-content: center; align-items: flex-start; gap: 12px; margin: 4px 0; }
+  .dd-vs .vs { font-size: 13px; color: #a49d8c; font-weight: bold; padding-top: 22px; }
+  .dd-vs .side { text-align: center; }
+  .dd-vs .side .who { font-size: 9.5px; color: #a49d8c; margin-top: 3px; letter-spacing: .06em; }
+  .dd-dealer {
+    width: 62px; height: 62px; margin: 0 auto; font-size: 28px; color: #26221c;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, #cfc8b4, #f3eddc 35%, #f8f3e4 55%, #c9c2ae);
+    border: 1px solid #26231d; border-radius: 3px;
+  }
+  .dd-dealer svg, .dd-pick svg { width: 78%; height: auto; display: block; }
+  .dd-players { display: flex; gap: 6px; justify-content: center; }
+  .dd-pick {
+    width: 52px; height: 52px; font-size: 24px; color: #26221c; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, #cfc8b4, #f3eddc 35%, #f8f3e4 55%, #c9c2ae);
+    border: 1px solid #26231d; border-radius: 3px;
+  }
+  .dd-pick.sel { box-shadow: 0 0 0 2px #ffd23f, 0 0 10px rgba(255,210,63,.75); }
+  .dd-pick.dim { opacity: .45; }
+  .dd-pick.down {
+    color: #f0c9a0;
+    background: repeating-linear-gradient(45deg, #5c0f16 0 7px, #7d1420 7px 14px);
+    border-color: #000;
+    text-shadow: 0 1px 2px rgba(0,0,0,.7);
+  }
+  .dd-amount { font-size: 15px; font-weight: bold; color: #39e75f; margin: 5px 0 8px; }
+  .row { display: flex; gap: 6px; }
+  .row button {
+    flex: 1; border: 1px solid #000; border-radius: 3px; padding: 9px 6px; font-size: 13.5px;
+    background: #33363d; box-shadow: 0 3px 0 rgba(0,0,0,.6);
+  }
+  .row button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.6); }
+
+  /* ===== 筐体下の小さな表示（Web専用UIの格下げ先） ===== */
+  .subinfo {
+    position: relative; z-index: 1; width: 100%; max-width: 442px; margin-top: 9px;
+    display: flex; align-items: center; gap: 9px; color: #8f8a7c; font-size: 10.5px; letter-spacing: .06em;
+  }
+  .subinfo .lv { white-space: nowrap; }
+  .levelbar { flex: 1; height: 6px; background: #14151a; border: 1px solid #26282e; overflow: hidden; }
+  .levelbar > div { height: 100%; background: #b08d3c; width: 0%; transition: width .4s; }
+  #supplyBtn {
+    display: none; background: none; border: none; color: #a49d8c; font-size: 11px;
+    text-decoration: underline; padding: 2px; white-space: nowrap;
+  }
+  #supplyBtn.on { display: inline-block; }
+  #soundBtn {
+    background: none; border: none; color: #a49d8c; font-size: 11px;
+    text-decoration: underline; padding: 2px; white-space: nowrap;
+  }
+  .model-plate {
+    position: relative; z-index: 1; width: 100%; max-width: 442px; margin-top: 6px;
+    display: flex; justify-content: space-between; color: #6e6a5e; font-size: 9px; letter-spacing: .14em;
+  }
+
+  /* ===== ボトムガラス（配当表・常設印刷パネル） ===== */
+  .paytable {
+    position: relative; z-index: 1; width: 100%; max-width: 442px; margin-top: 10px;
+    background: #14151a; border: 1px solid #000; border-radius: 3px; padding: 10px 12px;
+    font-size: 11.5px; color: #d8d2c2; box-shadow: inset 0 0 0 1px #33353c;
+  }
+  .paytable h2 {
+    font-size: 12px; letter-spacing: .2em; color: #f0c9a0; font-weight: bold;
+    border-bottom: 1px solid #33353c; padding-bottom: 5px; margin-bottom: 6px;
+  }
+  .paytable table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+  .paytable th, .paytable td { border-bottom: 1px solid #26282e; padding: 2.5px 4px; text-align: right; }
+  .paytable th:first-child, .paytable td:first-child { text-align: left; }
+  .paytable p { line-height: 1.65; margin-top: 4px; }
+  .paytable h2:not(:first-child) { margin-top: 14px; }
+  .paytable td.sym, .paytable th.sym { text-align: left; white-space: nowrap; }
+  .paytable .symico { display: inline-block; width: 23px; height: 23px; vertical-align: -6px; }
+  .paytable .symico + .symico { margin-left: 2px; }
+  .paytable .symico svg { width: 100%; height: auto; display: block; }
+  .paytable .ctr { font-size: 9px; letter-spacing: .14em; color: #b9b2a0; margin-left: 4px; }
+  .paytable table.any th, .paytable table.any td { padding: 2.5px 2px; }
+  .chip { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; border: 1px solid rgba(0,0,0,.55); vertical-align: -1px; }
+  .fineprint { font-size: 9.5px; color: #8f8a7c; letter-spacing: .05em; line-height: 1.6; }
+
+  /* ===== 倍率抽選オーバーレイ ===== */
+  .overlay {
+    display: none; position: fixed; inset: 0; background: rgba(4,4,6,.85);
+    z-index: 50; align-items: center; justify-content: center; flex-direction: column; padding: 20px;
+  }
+  .overlay.on { display: flex; }
+  .wheel-box {
+    background: #191b20; border: 2px solid #b08d3c; border-radius: 3px;
+    box-shadow: 0 14px 30px rgba(0,0,0,.8), inset 0 0 0 1px #000;
+    padding: 22px 30px; text-align: center; max-width: 92vw;
+  }
+  .wheel-box .w-title { font-size: 15px; font-weight: bold; color: #39e75f; letter-spacing: .1em; margin-bottom: 8px; }
+  .wheel-num {
+    font-family: "Courier New", monospace; font-size: 62px; font-weight: bold; color: #ffb52e;
+    min-height: 74px; text-shadow: 0 0 9px rgba(255,160,20,.55);
+  }
+  .wheel-box .w-sub { color: #a49d8c; font-size: 12px; margin-top: 6px; }
+
+  /* ===== 広告枠（ページ最上部・A8バナーローテーション／既存ゲームサイトと同一仕様） ===== */
+  .ad-slot-top { position: relative; z-index: 1; width: 100%; max-width: 442px; }
+  .ad-slot-top img { max-width: 100%; height: auto; }
+  /* Ad rotation: fixed-height stage so swapping creatives never shifts the page */
+  .ad-stage-game { height: 90px; display: flex; align-items: center; justify-content: center; }
+  .ad-stage-game a { display: inline-block; line-height: 0; }
+  @media (max-width: 559px) {
+    .ad-stage-game { height: 50px; }
+  }
+</style>
+</head>
+
+<body>
+<aside class="ad-slot ad-slot-top" data-ad-network="a8" data-ad-position="game-top" style="border:1px dashed #c9c2b2;background:#fffdf7;border-radius:8px;padding:10px 14px;margin:20px 0 4px;text-align:center;">
+    <p style="margin:0 0 6px;font-size:.72em;color:#8a8378;letter-spacing:.1em;">広告</p>
+      <div class="ad-rotator" data-ad-rotator>
+        <template data-pool="pc"><a href="https://px.a8.net/svt/ejp?a8mat=4BIL0A+E1H2WY+1J3M+NY1Y9" rel="nofollow">
+          <img border="0" width="728" height="90" alt="" src="https://www23.a8.net/svt/bgt?aid=261207514849&wid=003&eno=01&mid=s00000007141004022000&mc=1"></a>
+          <img border="0" width="1" height="1" src="https://www11.a8.net/0.gif?a8mat=4BIL0A+E1H2WY+1J3M+NY1Y9" alt=""></template>
+        <template data-pool="pc"><a href="https://px.a8.net/svt/ejp?a8mat=4BIL0A+E1H2WY+1J3M+NY9O1" rel="nofollow">
+          <img border="0" width="468" height="60" alt="" src="https://www24.a8.net/svt/bgt?aid=261207514849&wid=003&eno=01&mid=s00000007141004023000&mc=1"></a>
+          <img border="0" width="1" height="1" src="https://www10.a8.net/0.gif?a8mat=4BIL0A+E1H2WY+1J3M+NY9O1" alt=""></template>
+        <template data-pool="pc"><a href="https://px.a8.net/svt/ejp?a8mat=4BIL0I+DN6OEA+4AHY+5Z6WX" rel="nofollow">
+          <img border="0" width="468" height="60" alt="" src="https://www25.a8.net/svt/bgt?aid=261207514849&wid=003&eno=01&mid=s00000020023001004000&mc=1"></a>
+          <img border="0" width="1" height="1" src="https://www18.a8.net/0.gif?a8mat=4BIL0I+DN6OEA+4AHY+5Z6WX" alt=""></template>
+        <template data-pool="sp"><a href="https://px.a8.net/svt/ejp?a8mat=4BIL0A+E1H2WY+1J3M+NZC8X" rel="nofollow">
+          <img border="0" width="320" height="50" alt="" src="https://www23.a8.net/svt/bgt?aid=261207514849&wid=003&eno=01&mid=s00000007141004028000&mc=1"></a>
+          <img border="0" width="1" height="1" src="https://www16.a8.net/0.gif?a8mat=4BIL0A+E1H2WY+1J3M+NZC8X" alt=""></template>
+        <template data-pool="sp"><a href="https://px.a8.net/svt/ejp?a8mat=4BIL0I+DN6OEA+4AHY+5ZEMP" rel="nofollow">
+          <img border="0" width="320" height="50" alt="" src="https://www23.a8.net/svt/bgt?aid=261207514849&wid=003&eno=01&mid=s00000020023001005000&mc=1"></a>
+          <img border="0" width="1" height="1" src="https://www17.a8.net/0.gif?a8mat=4BIL0I+DN6OEA+4AHY+5ZEMP" alt=""></template>
+        <div class="ad-stage ad-stage-game"></div>
+      </div>
+  </aside>
+
+<div class="cabinet">
+  <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+
+  <div class="tunnel">
+    <span class="t-label">MULTIPLIER TUNNEL</span>
+    <span class="t-lamp" style="--lit:#ffd76a; animation-delay:0s"></span>
+    <span class="mult">×1</span>
+    <span class="t-lamp" style="--lit:#ffb84d; animation-delay:-.32s"></span>
+    <span class="mult">×2</span>
+    <span class="t-lamp" style="--lit:#ff9d5c; animation-delay:-.64s"></span>
+    <span class="mult">×3</span>
+    <span class="t-lamp" style="--lit:#ffe97a; animation-delay:-.96s"></span>
+    <span class="mult">×5</span>
+    <span class="t-lamp" style="--lit:#ffc46b; animation-delay:-1.28s"></span>
+  </div>
+
+  <div class="marquee">
+    <h1>ラッキースピン9</h1>
+    <div class="sub">LUCKY SPIN 9 ― 9 REEL MEDAL SLOT</div>
+  </div>
+
+  <div class="machine">
+    <div class="status">
+      <div class="stat"><div class="label">CREDIT</div><div class="seg"><span class="ghost">8888</span><span class="value" id="creditVal">1000</span></div></div>
+      <div class="stat"><div class="label">WIN</div><div class="seg"><span class="ghost">8888</span><span class="value win" id="winVal">0</span></div></div>
+    </div>
+    <div class="fs-banner" id="fsBanner">FREE SPIN：残り <span id="fsLeft">0</span> 回（センターにジョーカー固定・倍率×<span id="fsMult">1</span>）</div>
+
+    <div class="reelwin">
+      <div class="lamps">
+        <span class="lamp-pt" data-lineidx="0" style="--c:#ffd23f">1</span>
+        <span class="lamp-pt" data-lineidx="1" style="--c:#ff5a26">2</span>
+        <span class="lamp-pt" data-lineidx="2" style="--c:#39e75f">3</span>
+        <span class="lamp-pt" data-lineidx="6" style="--c:#ffe97a">7</span>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="lamps">
+        <span class="lamp-pt" data-lineidx="3" style="--c:#4da3ff">4</span>
+        <span class="lamp-pt" data-lineidx="4" style="--c:#ff4d6d">5</span>
+        <span class="lamp-pt" data-lineidx="5" style="--c:#b78bff">6</span>
+        <span class="lamp-pt" data-lineidx="7" style="--c:#7ae0ff">8</span>
+      </div>
+    </div>
+
+    <div class="msg" id="msg">ベットして SPIN を押してね！</div>
+
+    <div class="dd-panel" id="ddPanel">
+      <div class="dd-title">DOUBLE DOWN CHALLENGE ― ダブルダウン</div>
+      <div class="dd-vs">
+        <div class="side"><div class="dd-dealer" id="ddDealer">❓</div><div class="who">DEALER</div></div>
+        <div class="vs">VS</div>
+        <div class="side">
+          <div class="dd-players">
+            <span class="dd-pick down" id="ddP0">❓</span><span class="dd-pick down" id="ddP1">❓</span><span class="dd-pick down" id="ddP2">❓</span>
+          </div>
+          <div class="who">あなたの3リール（1つ選んで勝負）</div>
+        </div>
+      </div>
+      <div class="dd-amount">現在の配当：<span id="ddAmount">0</span> 枚</div>
+      <div class="row">
+        <button id="ddGoBtn" style="background:#a11230;">ダブル（全額）</button>
+        <button id="ddHalfBtn" style="background:#6e2148;">ハーフ（半分）</button>
+        <button id="ddCollectBtn" style="background:#14663c;">コレクト</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div>
+        <div class="printed-label" style="margin-bottom:4px;">BET</div>
+        <div class="betbox">
+          <button class="betbtn" id="betMinus10">-10</button>
+          <button class="betbtn" id="betMinus">-1</button>
+          <div class="seg betseg"><span class="ghost">88</span><span class="value" id="betVal">10</span></div>
+          <button class="betbtn" id="betPlus">+1</button>
+          <button class="betbtn" id="betPlus10">+10</button>
+        </div>
+      </div>
+      <div class="spin-wrap">
+        <button id="spinBtn">SPIN</button>
+        <div class="printed-label">PUSH START</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="subinfo">
+  <span class="lv">LEVEL <span id="levelVal">Lv.1 / 0</span></span>
+  <div class="levelbar"><div id="levelBar"></div></div>
+  <button id="supplyBtn">メダル補給（1000枚）</button>
+  <button id="soundBtn">🔊 音ON</button>
+</div>
+<div class="model-plate"><span>MODEL No. LS-9</span><span>1 CREDIT = 1 MEDAL</span><span>MADE FOR FREE PLAY</span></div>
+
+<div class="paytable">
+  <h2>LINE</h2>
+  <table>
+    <tr><td class="sym"><span class="symico" data-sym="cherry"></span></td><td>1</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="orange"></span></td><td>1</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="plum"></span></td><td>2</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="watermelon"></span></td><td>3</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="bell"></span></td><td>4</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="eight"></span></td><td>5</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="bar"></span></td><td>8</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="red7"></span><span class="symico" data-sym="blue7"></span></td><td>20</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="red7"></span></td><td>30</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="blue7"></span></td><td>40</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="joker"></span></td><td>100</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="joker"></span><span class="ctr">CENTER</span></td><td>1</td></tr>
+  </table>
+  <h2>ANY</h2>
+  <table class="any">
+    <tr><th class="sym"></th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr>
+    <tr><td class="sym"><span class="symico" data-sym="cherry"></span></td><td>―</td><td>1</td><td>2</td><td>10</td><td>40</td><td>200</td><td>1000</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="orange"></span></td><td>―</td><td>1</td><td>2</td><td>15</td><td>60</td><td>300</td><td>1500</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="plum"></span></td><td>―</td><td>1</td><td>4</td><td>20</td><td>80</td><td>400</td><td>2000</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="watermelon"></span></td><td>―</td><td>2</td><td>6</td><td>30</td><td>120</td><td>600</td><td>3000</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="bell"></span></td><td>1</td><td>2</td><td>8</td><td>40</td><td>160</td><td>800</td><td>4000</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="eight"></span></td><td>1</td><td>2</td><td>10</td><td>50</td><td>200</td><td>1000</td><td>5000</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="bar"></span></td><td>1</td><td>3</td><td>15</td><td>60</td><td>240</td><td>1200</td><td>6000</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="red7"></span><span class="symico" data-sym="blue7"></span></td><td>1</td><td>4</td><td>20</td><td>80</td><td>320</td><td>2000</td><td>8000</td></tr>
+  </table>
+  <h2>DOUBLE DOWN SPECIAL</h2>
+  <table>
+    <tr><td class="sym"><span class="symico" data-sym="cherry"></span></td><td>1</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="orange"></span></td><td>1</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="plum"></span></td><td>2</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="watermelon"></span></td><td>2</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="bell"></span></td><td>3</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="eight"></span></td><td>4</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="bar"></span></td><td>5</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="red7"></span><span class="symico" data-sym="blue7"></span></td><td>10</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="red7"></span></td><td>20</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="blue7"></span></td><td>30</td></tr>
+    <tr><td class="sym"><span class="symico" data-sym="joker"></span></td><td>800</td></tr>
+  </table>
+  <p class="fineprint">1 CREDIT = 1 MEDAL ／ 無料ゲームです。メダルの換金・景品との交換はできません。</p>
+</div>
+
+<div class="overlay" id="wheelOverlay">
+  <div class="wheel-box">
+    <div class="w-title">FREE SPIN ― 倍率抽選</div>
+    <div class="w-sub">倍率抽選中…</div>
+    <div class="wheel-num" id="wheelNum">?</div>
+    <div class="w-sub">この倍率でフリースピン5回スタート</div>
+  </div>
+</div>
+
+<script id="logic">
+"use strict";
+/* ===== ラッキースピン9 純粋ロジック（DOM非依存・テスト可能） ===== */
+/* 絵柄（弱→強）：ブランク→チェリー→オレンジ→プラム→スイカ→ベル→8→BAR→赤7→青7→ジョーカー */
+var SYMBOLS = ["blank", "cherry", "orange", "plum", "watermelon", "bell", "eight", "bar", "red7", "blue7", "joker"];
+var WILD = "joker";
+var RANK = { blank: 0, cherry: 1, orange: 2, plum: 3, watermelon: 4, bell: 5, eight: 6, bar: 7, red7: 8, blue7: 9, joker: 10 };
+var WEIGHTS = { blank: 24, cherry: 18, orange: 15, plum: 12, watermelon: 10, bell: 7, eight: 5, bar: 4, red7: 2, blue7: 2, joker: 2 };
+/* ライン配当（全絵柄。ベット1枚あたり倍率）※実機の配当表に合わせた値 */
+var LINE_PAY = { cherry: 1, orange: 1, plum: 2, watermelon: 3, bell: 4, eight: 5, bar: 8, red7: 30, blue7: 40, joker: 100 };
+var ANY7_LINE_PAY = 20;
+/* センタージョーカーのトリガー配当（ベット1枚あたり倍率） */
+var CENTER_TRIGGER_PAY = 1;
+/* 個数配当：キー=個数、値=ベット1枚あたり倍率 ※実機の配当表に合わせた値
+   ベル・8・BAR・エニー7は3個から、チェリー〜スイカは4個から。赤7・青7・ジョーカー単独の個数配当はない */
+var ANY_PAY = {
+  cherry:     { 4: 1, 5: 2, 6: 10, 7: 40, 8: 200, 9: 1000 },
+  orange:     { 4: 1, 5: 2, 6: 15, 7: 60, 8: 300, 9: 1500 },
+  plum:       { 4: 1, 5: 4, 6: 20, 7: 80, 8: 400, 9: 2000 },
+  watermelon: { 4: 2, 5: 6, 6: 30, 7: 120, 8: 600, 9: 3000 },
+  bell:       { 3: 1, 4: 2, 5: 8, 6: 40, 7: 160, 8: 800, 9: 4000 },
+  eight:      { 3: 1, 4: 2, 5: 10, 6: 50, 7: 200, 8: 1000, 9: 5000 },
+  bar:        { 3: 1, 4: 3, 5: 15, 6: 60, 7: 240, 8: 1200, 9: 6000 },
+  any7:       { 3: 1, 4: 4, 5: 20, 6: 80, 7: 320, 8: 2000, 9: 8000 }
+};
+var LINES = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6]
+];
+var MAX_PAYOUT = 100000;
+var DD_LIMIT = 5000;
+var FS_SPINS = 5;
+var FS_MULTS = [1, 2, 3, 5];
+/* ダブルダウン：3リールそろいのスペシャルボーナス倍率（賭けた分×倍率）※実機の配当表に合わせた値 */
+var DD_SPECIAL = { cherry: 1, orange: 1, plum: 2, watermelon: 2, bell: 3, eight: 4, bar: 5, any7: 10, red7: 20, blue7: 30, joker: 800 };
+
+function drawSymbol(rng) {
+  rng = rng || Math.random;
+  var total = 0, i, s;
+  for (i = 0; i < SYMBOLS.length; i++) total += WEIGHTS[SYMBOLS[i]];
+  var r = rng() * total;
+  for (i = 0; i < SYMBOLS.length; i++) {
+    s = SYMBOLS[i];
+    r -= WEIGHTS[s];
+    if (r < 0) return s;
+  }
+  return "blank";
+}
+
+/* フリースピン倍率抽選（×1寄りの重み付き） */
+function drawFsMult(rng) {
+  rng = rng || Math.random;
+  var table = [1, 1, 1, 1, 2, 2, 2, 3, 3, 5];
+  return table[Math.floor(rng() * table.length)];
+}
+
+/* 1ラインの評価。戻り値 {symbol, pay(倍率)} または null
+   - ブランクが1つでも入ると不成立
+   - ライン配当は全絵柄にある（ジョーカーは全絵柄の代用）
+   - 赤7・青7の混合はエニー7 */
+function evalLine(cells) {
+  var nonWild = [], i, s;
+  for (i = 0; i < 3; i++) {
+    s = cells[i];
+    if (s !== WILD) nonWild.push(s);
+  }
+  if (nonWild.length === 0) return { symbol: WILD, pay: LINE_PAY[WILD] };
+  if (nonWild.indexOf("blank") >= 0) return null;
+  var first = nonWild[0], same = true, allSeven = true;
+  for (i = 0; i < nonWild.length; i++) {
+    if (nonWild[i] !== first) same = false;
+    if (nonWild[i] !== "red7" && nonWild[i] !== "blue7") allSeven = false;
+  }
+  if (same) {
+    if (LINE_PAY[first]) return { symbol: first, pay: LINE_PAY[first] };
+    return null;
+  }
+  if (allSeven) return { symbol: "any7", pay: ANY7_LINE_PAY };
+  return null;
+}
+
+function countOf(grid, sym) {
+  var c = 0, i;
+  for (i = 0; i < 9; i++) if (grid[i] === sym) c++;
+  return c;
+}
+
+/* 盤面全体の評価。grid: 9要素の絵柄ID配列（行優先）, bet: ベット枚数
+   戻り値 { lineWins, anyPay, total(キャップ済), rawTotal, centerWin, centerWild, triggerPay }
+   centerWin = センターを通るラインの配当合計＋個数配当＋トリガー配当（FS倍率の適用対象） */
+function evaluate(grid, bet) {
+  var lineWins = [], rawTotal = 0, centerLineWin = 0, i;
+  for (i = 0; i < LINES.length; i++) {
+    var cells = [grid[LINES[i][0]], grid[LINES[i][1]], grid[LINES[i][2]]];
+    var r = evalLine(cells);
+    if (r) {
+      var pay = r.pay * bet;
+      lineWins.push({ line: LINES[i], symbol: r.symbol, pay: pay });
+      rawTotal += pay;
+      if (LINES[i].indexOf(4) >= 0) centerLineWin += pay;
+    }
+  }
+  var jokerCount = countOf(grid, WILD);
+  var counts = {};
+  for (i = 0; i < SYMBOLS.length; i++) {
+    var sym = SYMBOLS[i];
+    if (sym === "blank") continue;
+    counts[sym] = countOf(grid, sym) + (sym === WILD ? 0 : jokerCount);
+  }
+  counts.any7 = countOf(grid, "red7") + countOf(grid, "blue7") + jokerCount;
+  var bestAny = null;
+  for (var key in ANY_PAY) {
+    var cnt = counts[key] || 0;
+    if (cnt >= 3 && ANY_PAY[key][cnt]) {
+      var ap = ANY_PAY[key][cnt] * bet;
+      if (!bestAny || ap > bestAny.pay) bestAny = { symbol: key, count: cnt, pay: ap };
+    }
+  }
+  if (bestAny) rawTotal += bestAny.pay;
+  /* センタージョーカーのトリガー配当（ベット×1倍）。倍率適用対象（centerWin）にも含める */
+  var triggerPay = (grid[4] === WILD) ? CENTER_TRIGGER_PAY * bet : 0;
+  rawTotal += triggerPay;
+  var centerWin = centerLineWin + (bestAny ? bestAny.pay : 0) + triggerPay;
+  return {
+    lineWins: lineWins,
+    anyPay: bestAny,
+    total: Math.min(rawTotal, MAX_PAYOUT),
+    rawTotal: rawTotal,
+    centerWin: centerWin,
+    centerWild: grid[4] === WILD,
+    triggerPay: triggerPay
+  };
+}
+
+/* FS突入時の獲得額：センターを含む配当に倍率を適用、それ以外はそのまま */
+function applyFsMultiplier(res, mult) {
+  var rest = res.rawTotal - res.centerWin;
+  return Math.min(rest + res.centerWin * mult, MAX_PAYOUT);
+}
+
+/* フリースピン中の1スピンの配当：最低「ベット×倍率」を保証 */
+function fsSpinPayout(total, bet, mult) {
+  return Math.min(Math.max(total, bet * mult), MAX_PAYOUT);
+}
+
+/* ダブルダウンの勝敗（プレイヤー視点）: 'win' | 'draw' | 'lose' */
+function ddResult(playerSym, dealerSym) {
+  if (RANK[playerSym] > RANK[dealerSym]) return "win";
+  if (RANK[playerSym] < RANK[dealerSym]) return "lose";
+  return "draw";
+}
+/* 3リールそろいのスペシャル対象（ブランクは除く）。そろえば絵柄ID、なければ null
+   赤7・青7の混合で3つとも7なら「any7」成立（同色7そろいが優先） */
+function ddSpecialSym(players) {
+  if (players[0] === players[1] && players[1] === players[2] && players[0] !== "blank") return players[0];
+  var allSeven = true, i;
+  for (i = 0; i < 3; i++) {
+    if (players[i] !== "red7" && players[i] !== "blue7") allSeven = false;
+  }
+  if (allSeven) return "any7";
+  return null;
+}
+/* ダブルダウン1回の解決。amount: 現在の配当, stake: 賭ける分（ハーフ時は半分）
+   戻り値 { result, special, bonus, newAmount } */
+function ddResolve(amount, stake, dealer, pick, players) {
+  var saved = amount - stake;
+  var r = ddResult(pick, dealer);
+  var base = (r === "win") ? saved + stake * 2 : (r === "draw") ? amount : saved;
+  var sp = ddSpecialSym(players);
+  var bonus = sp ? stake * (DD_SPECIAL[sp] || 0) : 0;
+  return { result: r, special: sp, bonus: bonus, newAmount: base + bonus };
+}
+function ddCanChallenge(amount) { return amount > 0 && amount <= DD_LIMIT; }
+function levelForSpins(totalSpins) { return Math.floor(totalSpins / 50) + 1; }
+</script>
+
+<script id="ui">
+"use strict";
+/* ===== UI層 ===== */
+var EMOJI = { blank: "⬜", cherry: "🍒", orange: "🍊", plum: "🫐", watermelon: "🍉", bell: "🔔", eight: "8", bar: "BAR", red7: "7", blue7: "7", joker: "🃏" };
+var NAME = { blank: "ブランク", cherry: "チェリー", orange: "オレンジ", plum: "プラム", watermelon: "スイカ", bell: "ベル", eight: "エイト", bar: "BAR", red7: "赤7", blue7: "青7", joker: "ジョーカー", any7: "エニー7" };
+var TXT = { bar: true, red7: true, blue7: true, eight: true };
+var TXTCOLOR = { bar: "#ffffff", red7: "#ffffff", blue7: "#ffffff", eight: "#ffffff" };
+/* ===== 自作SVG絵柄（太い輪郭＋限定色のフラット記号／プレートなしで帯に直接印刷） ===== */
+var SVG = {
+  blank: '<svg viewBox="0 0 48 48"><rect x="10" y="10" width="28" height="28" rx="5" fill="none" stroke="#a89f88" stroke-width="2.4" stroke-dasharray="5 4" opacity="0.75"/></svg>',
+  cherry: '<svg viewBox="0 0 48 48"><path d="M24 6 C30 12 33 17 34 24" fill="none" stroke="#3f7a2e" stroke-width="2.6"/><path d="M24 6 C18 13 14 19 13 27" fill="none" stroke="#3f7a2e" stroke-width="2.6"/><path d="M24 5 C28 1 35 2 38 5 C34 9 27 9 24 5Z" fill="#57a047" stroke="#26221c" stroke-width="2.2"/><circle cx="14" cy="33" r="9" fill="#d8262c" stroke="#26221c" stroke-width="2.4"/><circle cx="33" cy="36" r="8" fill="#b81d24" stroke="#26221c" stroke-width="2.4"/><ellipse cx="11" cy="30" rx="3" ry="2.2" fill="#ff9a92" opacity="0.85"/></svg>',
+  orange: '<svg viewBox="0 0 48 48"><circle cx="24" cy="27" r="16" fill="#f5861f" stroke="#26221c" stroke-width="2.4"/><path d="M24 11 C24 7 27 4 31 4 C31 8 28 11 24 11Z" fill="#57a047" stroke="#26221c" stroke-width="2.2"/><path d="M11 30 a15 15 0 0 0 26 0 a17 17 0 0 1 -26 0" fill="#d96c0d" opacity="0.5"/><circle cx="18" cy="23" r="1.4" fill="#c25e08"/><circle cx="28" cy="31" r="1.4" fill="#c25e08"/><circle cx="31" cy="20" r="1.4" fill="#c25e08"/></svg>',
+  plum: '<svg viewBox="0 0 48 48"><path d="M25 10 C26 6 30 3 35 4 C34 9 30 12 25 10Z" fill="#57a047" stroke="#26221c" stroke-width="2.2"/><path d="M24 12 C23 8 24 5 27 3" fill="none" stroke="#5a4028" stroke-width="2.6"/><circle cx="24" cy="28" r="15" fill="#6d3fa3" stroke="#26221c" stroke-width="2.4"/><path d="M13 34 a15 15 0 0 0 22 8 a17 17 0 0 1 -22 -8" fill="#4c2a75" opacity="0.55"/><ellipse cx="18" cy="21" rx="4" ry="2.6" fill="#c9a6ec" opacity="0.8"/></svg>',
+  watermelon: '<svg viewBox="0 0 48 48"><path d="M5 17 A19.5 19.5 0 0 0 43 17 Z" fill="#2e8b3a" stroke="#26221c" stroke-width="2.4"/><path d="M8.6 17 A15.4 15.4 0 0 0 39.4 17 Z" fill="#f3eddc"/><path d="M11.6 17 A12.4 12.4 0 0 0 36.4 17 Z" fill="#e83a3f"/><ellipse cx="19" cy="22.5" rx="1.5" ry="2.2" fill="#26221c"/><ellipse cx="29" cy="22.5" rx="1.5" ry="2.2" fill="#26221c"/><ellipse cx="24" cy="27" rx="1.5" ry="2.2" fill="#26221c"/></svg>',
+  bell: '<svg viewBox="0 0 48 48"><path d="M24 5 a4.2 4.2 0 0 1 4.2 4.2 L19.8 9.2 A4.2 4.2 0 0 1 24 5Z" fill="#c77f0a" stroke="#26221c" stroke-width="2.2"/><path d="M24 9.5 C31 9.5 35 15.5 35 24.5 L37 33.5 L11 33.5 L13 24.5 C13 15.5 17 9.5 24 9.5Z" fill="#f2b01e" stroke="#26221c" stroke-width="2.4"/><path d="M13 24.5 C13 15.5 17 9.5 24 9.5 L24 33.5 L11 33.5 Z" fill="#ffd23f" opacity="0.65"/><rect x="9" y="33.5" width="30" height="4.6" rx="2" fill="#c77f0a" stroke="#26221c" stroke-width="2.2"/><circle cx="24" cy="42.3" r="3.1" fill="#8a5a10" stroke="#26221c" stroke-width="2"/></svg>',
+  eight: '<svg viewBox="0 0 48 48"><text x="24" y="36.5" text-anchor="middle" font-size="31" font-weight="900" font-family="Arial, sans-serif" fill="#1f2a5a" stroke="#26221c" stroke-width="0.8">8</text></svg>',
+  bar: '<svg viewBox="0 0 48 48"><rect x="3" y="14" width="42" height="20" rx="3" fill="#17171a" stroke="#26221c" stroke-width="2.4"/><text x="24" y="30.5" text-anchor="middle" font-size="14.5" font-weight="900" letter-spacing="1.5" font-family="Arial, sans-serif" fill="#f5f2e8">BAR</text></svg>',
+  red7: '<svg viewBox="0 0 48 48"><text x="24" y="37" text-anchor="middle" font-size="33" font-weight="900" font-family="Arial, sans-serif" fill="#d8262c" stroke="#5c0a0e" stroke-width="0.9">7</text></svg>',
+  blue7: '<svg viewBox="0 0 48 48"><text x="24" y="37" text-anchor="middle" font-size="33" font-weight="900" font-family="Arial, sans-serif" fill="#2456c8" stroke="#0d2450" stroke-width="0.9">7</text></svg>',
+  joker: '<svg viewBox="0 0 48 48"><g transform="rotate(-6 24 24)"><rect x="11" y="5" width="26" height="38" rx="3.5" fill="#f8f3e4" stroke="#26221c" stroke-width="2.4"/><text x="14.5" y="14.5" font-size="8.5" font-weight="900" font-family="Arial, sans-serif" fill="#d8262c">J</text><path d="M24 15.5 C20.5 10.5 14.5 12 15.5 18 C11.5 17 9.5 21 12.5 24 L35.5 24 C38.5 21 36.5 17 32.5 18 C33.5 12 27.5 10.5 24 15.5Z" fill="#7d3fb0" stroke="#26221c" stroke-width="2"/><circle cx="15.5" cy="24.8" r="2" fill="#f2b01e" stroke="#26221c" stroke-width="1.3"/><circle cx="24" cy="20" r="2" fill="#d8262c" stroke="#26221c" stroke-width="1.3"/><circle cx="32.5" cy="24.8" r="2" fill="#f2b01e" stroke="#26221c" stroke-width="1.3"/><circle cx="24" cy="31.5" r="6.3" fill="#ffe3c2" stroke="#26221c" stroke-width="2"/><circle cx="21.9" cy="30.5" r="0.95" fill="#26221c"/><circle cx="26.1" cy="30.5" r="0.95" fill="#26221c"/><path d="M21.6 34.2 a3.3 3.3 0 0 0 4.8 0" fill="none" stroke="#26221c" stroke-width="1.6"/></g></svg>'
+};
+
+
+var state = {
+  credit: 1000, bet: 10, spinning: false,
+  fsLeft: 0, fsBet: 0, fsMult: 1,
+  ddAmount: 0, ddActive: false, ddPending: null,
+  totalSpins: 0, level: 1, sound: true
+};
+try {
+  var saved = JSON.parse(localStorage.getItem("luckySpin9") || "null");
+  if (saved) {
+    state.credit = (typeof saved.credit === "number") ? saved.credit : 1000;
+    state.totalSpins = saved.totalSpins || 0;
+    state.level = saved.level || levelForSpins(state.totalSpins);
+    if (typeof saved.sound === "boolean") state.sound = saved.sound;
+    /* ダブルダウン継続状態の復元（配当を持ったまま再読み込みしても消えないように） */
+    if (typeof saved.ddAmount === "number" && saved.ddAmount > 0 && saved.ddActive) {
+      state.ddAmount = saved.ddAmount;
+      state.ddActive = true;
+    }
+  }
+} catch (e) {}
+function save() {
+  try { localStorage.setItem("luckySpin9", JSON.stringify({ credit: state.credit, totalSpins: state.totalSpins, level: state.level, sound: state.sound, ddAmount: state.ddAmount, ddActive: state.ddActive })); } catch (e) {}
+}
+
+var gridEl = document.getElementById("grid");
+var cells = [];
+(function buildGrid() {
+  for (var i = 0; i < 9; i++) {
+    var d = document.createElement("div");
+    d.className = "cell" + (i === 4 ? " center" : "");
+    d.innerHTML = '<div class="sym"></div><div class="name"></div>';
+    gridEl.appendChild(d);
+    cells.push(d);
+  }
+})();
+function renderCell(i, sym) {
+  cells[i].dataset.sym = sym;
+  var sEl = cells[i].querySelector(".sym");
+  sEl.innerHTML = SVG[sym] || "";
+  sEl.className = "sym";
+  cells[i].querySelector(".name").textContent = NAME[sym];
+}
+function symHTML(sym) { return SVG[sym] || ""; }
+var board = [];
+(function initBoard() {
+  for (var i = 0; i < 9; i++) { board.push(drawSymbol()); renderCell(i, board[i]); }
+})();
+
+var creditVal = document.getElementById("creditVal"), winVal = document.getElementById("winVal"),
+    levelVal = document.getElementById("levelVal"), levelBar = document.getElementById("levelBar"),
+    betVal = document.getElementById("betVal"), msgEl = document.getElementById("msg"),
+    spinBtn = document.getElementById("spinBtn"), supplyBtn = document.getElementById("supplyBtn"),
+    fsBanner = document.getElementById("fsBanner"), fsLeftEl = document.getElementById("fsLeft"),
+    fsMultEl = document.getElementById("fsMult"),
+    ddPanel = document.getElementById("ddPanel"), ddAmountEl = document.getElementById("ddAmount"),
+    ddDealerEl = document.getElementById("ddDealer"),
+    ddPickEls = [document.getElementById("ddP0"), document.getElementById("ddP1"), document.getElementById("ddP2")],
+    soundBtn = document.getElementById("soundBtn");
+
+/* --- ライン番号ランプ（当選ライン情報の読み取り専用・表示のみ） --- */
+var lampEls = document.querySelectorAll(".lamp-pt");
+function clearLineLamps() { lampEls.forEach(function (el) { el.classList.remove("on"); }); }
+function showLineLamps(lineWins) {
+  clearLineLamps();
+  lineWins.forEach(function (lw) {
+    var idx = LINES.indexOf(lw.line);
+    lampEls.forEach(function (el) { if (Number(el.dataset.lineidx) === idx) el.classList.add("on"); });
+  });
+}
+function refresh() {
+  creditVal.textContent = state.credit;
+  betVal.textContent = state.bet;
+  levelVal.textContent = "Lv." + state.level + " / " + state.totalSpins;
+  levelBar.style.width = ((state.totalSpins % 50) * 2) + "%";
+  fsBanner.className = "fs-banner" + (state.fsLeft > 0 ? " on" : "");
+  fsLeftEl.textContent = state.fsLeft;
+  fsMultEl.textContent = state.fsMult;
+  supplyBtn.className = (state.credit <= 0 && !state.spinning && state.fsLeft === 0 && !state.ddActive) ? "on" : "";
+  supplyBtn.style.flex = "1";
+  spinBtn.disabled = state.spinning || state.ddActive || (state.fsLeft === 0 && state.credit < state.bet);
+  spinBtn.textContent = state.fsLeft > 0 ? ("FREE SPIN（残り" + state.fsLeft + "）") : "SPIN";
+  soundBtn.textContent = state.sound ? "🔊 音ON" : "🔇 音OFF";
+  document.getElementById("ddGoBtn").disabled = !!state.ddPending;
+  document.getElementById("ddHalfBtn").disabled = !!state.ddPending;
+}
+function setMsg(t, small) { msgEl.textContent = t; msgEl.className = "msg" + (small ? " small" : ""); }
+function setWin(v) { winVal.textContent = v; }
+
+/* --- WebAudio 簡易ビープ --- */
+var actx = null;
+function beep(freq, dur, type, vol, when) {
+  if (!state.sound) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    var t = actx.currentTime + (when || 0);
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || "square"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.05, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+function sndClick() { beep(660, 0.05, "square", 0.03); }
+function sndStop() { beep(330, 0.06, "square", 0.04); }
+function sndWin() { beep(523, .12, "square", .05); beep(659, .12, "square", .05, .1); beep(784, .2, "square", .05, .2); }
+function sndBigWin() { [523, 659, 784, 1046, 784, 1046].forEach(function (f, i) { beep(f, .14, "square", .06, i * .1); }); }
+function sndLose() { beep(196, 0.25, "sawtooth", 0.04); }
+
+/* --- ベット操作 --- */
+function changeBet(d) {
+  if (state.spinning || state.fsLeft > 0 || state.ddActive) return;
+  state.bet = Math.min(80, Math.max(1, state.bet + d));
+  sndClick(); refresh();
+}
+document.getElementById("betMinus").onclick = function () { changeBet(-1); };
+document.getElementById("betPlus").onclick = function () { changeBet(1); };
+document.getElementById("betMinus10").onclick = function () { changeBet(-10); };
+document.getElementById("betPlus10").onclick = function () { changeBet(10); };
+supplyBtn.onclick = function () {
+  if (state.credit > 0) return;
+  state.credit = 1000; setWin(0); setMsg("メダルを1000枚補給しました！"); sndWin(); save(); refresh();
+};
+soundBtn.onclick = function () { state.sound = !state.sound; save(); refresh(); if (state.sound) sndClick(); };
+
+/* --- スピン --- */
+spinBtn.onclick = function () { doSpin(); };
+
+function doSpin() {
+  if (state.spinning || state.ddActive) return;
+  var isFree = state.fsLeft > 0;
+  var bet = isFree ? state.fsBet : state.bet;
+  if (!isFree) {
+    if (state.credit < bet) { setMsg("クレジットが足りません。ベットを下げるか補給してね。", true); return; }
+    state.credit -= bet;
+  }
+  state.spinning = true; setWin(0);
+  cells.forEach(function (c) { c.classList.remove("hit"); });
+  clearLineLamps();
+  setMsg(isFree ? "フリースピン中…" : "スピン中…", true);
+  refresh();
+
+  var finalBoard = [];
+  for (var i = 0; i < 9; i++) finalBoard.push(drawSymbol());
+  if (isFree) finalBoard[4] = WILD;
+
+  var stopped = 0;
+  for (var k = 0; k < 9; k++) {
+    (function (idx) {
+      cells[idx].classList.add("spinning");
+      var iv = setInterval(function () { renderCell(idx, drawSymbol()); }, 60);
+      setTimeout(function () {
+        clearInterval(iv);
+        cells[idx].classList.remove("spinning");
+        cells[idx].classList.add("landed");
+        setTimeout(function () { cells[idx].classList.remove("landed"); }, 340);
+        board[idx] = finalBoard[idx];
+        renderCell(idx, board[idx]);
+        sndStop();
+        stopped++;
+        if (stopped === 9) finishSpin(finalBoard, bet, isFree);
+      }, 350 + idx * 130);
+    })(k);
+  }
+}
+
+function winParts(res) {
+  var parts = [];
+  res.lineWins.forEach(function (lw) { parts.push("ライン「" + NAME[lw.symbol] + "」" + lw.pay + "枚"); });
+  if (res.anyPay) parts.push("個数配当「" + NAME[res.anyPay.symbol] + "×" + res.anyPay.count + "」" + res.anyPay.pay + "枚");
+  if (res.triggerPay) parts.push("トリガー配当「センタージョーカー」" + res.triggerPay + "枚");
+  return parts;
+}
+
+function finishSpin(finalBoard, bet, isFree) {
+  state.spinning = false;
+  state.totalSpins++;
+  var newLevel = levelForSpins(state.totalSpins);
+  var levelBonus = 0;
+  if (newLevel > state.level) {
+    state.level = newLevel;
+    levelBonus = newLevel * 20;
+    state.credit += levelBonus;
+  }
+  var res = evaluate(finalBoard, bet);
+  var parts = winParts(res);
+
+  /* 当選ラインのハイライト */
+  var hitCells = {};
+  res.lineWins.forEach(function (lw) { lw.line.forEach(function (ci) { hitCells[ci] = true; }); });
+  Object.keys(hitCells).forEach(function (ci) { cells[ci].classList.add("hit"); });
+  showLineLamps(res.lineWins);
+
+  if (levelBonus > 0) parts.push("🎉レベルアップ！ボーナス " + levelBonus + "枚");
+
+  if (isFree) {
+    var winF = fsSpinPayout(res.total, bet, state.fsMult);
+    state.credit += winF;
+    setWin(winF);
+    if (res.total < bet * state.fsMult) parts.push("最低保証 " + winF + "枚");
+    if (winF >= bet * 50) sndBigWin(); else sndWin();
+    state.fsLeft--;
+    setMsg("フリースピン：" + (parts.length ? parts.join(" / ") : "配当なし") + " ＝ " + winF + "枚" + (state.fsLeft > 0 ? " ― 残り" + state.fsLeft + "回" : " ― フリースピン終了"));
+    save(); refresh();
+    return;
+  }
+
+  if (res.centerWild) {
+    /* フリースピン突入：倍率抽選へ（このスピンの配当は倍率適用後に獲得） */
+    setWin(0);
+    setMsg("🃏 センターにジョーカー！倍率抽選＆フリースピン突入！");
+    save(); refresh();
+    setTimeout(function () { startFsMultDraw(bet, res, parts); }, 900);
+    return;
+  }
+
+  var win = res.total;
+  if (win > 0 && ddCanChallenge(win)) {
+    /* ダブルダウンへ */
+    state.ddAmount = win; state.ddActive = true; state.ddPending = null;
+    ddAmountEl.textContent = win;
+    ddDealerEl.textContent = "❓";
+    ddPickEls.forEach(function (el) { el.textContent = "❓"; el.className = "dd-pick down"; });
+    ddPanel.className = "dd-panel on";
+    setMsg("🎉 " + win + "枚！ " + parts.join(" / ") + " ― ダブルダウンに挑戦する？");
+    setWin(win);
+    save(); refresh();
+    return;
+  }
+
+  if (win > 0) {
+    state.credit += win;
+    setWin(win);
+    if (win >= bet * 50) sndBigWin(); else sndWin();
+    setMsg("🎉 " + win + "枚！ " + parts.join(" / ") + (win > DD_LIMIT ? "（5,001枚以上は自動コレクト）" : ""));
+  } else {
+    setMsg(levelBonus > 0 ? parts.join(" / ") : "残念…もう一度！", !levelBonus);
+  }
+  save(); refresh();
+}
+
+/* --- フリースピン倍率抽選 --- */
+function startFsMultDraw(bet, res, parts) {
+  var overlay = document.getElementById("wheelOverlay");
+  var wheelNum = document.getElementById("wheelNum");
+  overlay.className = "overlay on";
+  var result = drawFsMult();
+  var ticks = 0;
+  var iv = setInterval(function () {
+    wheelNum.textContent = "×" + FS_MULTS[Math.floor(Math.random() * FS_MULTS.length)];
+    beep(500 + Math.random() * 400, 0.05, "square", 0.03);
+    ticks++;
+    if (ticks > 16) {
+      clearInterval(iv);
+      wheelNum.textContent = "×" + result;
+      sndBigWin();
+      setTimeout(function () {
+        overlay.className = "overlay";
+        var payout = applyFsMultiplier(res, result);
+        state.credit += payout;
+        setWin(payout);
+        state.fsLeft = FS_SPINS; state.fsBet = bet; state.fsMult = result;
+        var base = parts.length ? parts.join(" / ") : "配当なし";
+        setMsg("倍率×" + result + "！突入時の配当 " + payout + "枚を獲得（" + base + "）。フリースピン" + FS_SPINS + "回スタート！");
+        save(); refresh();
+      }, 900);
+    }
+  }, 80);
+}
+
+/* --- ダブルダウン --- */
+function ddFinish(newAmount, note) {
+  state.ddAmount = newAmount;
+  ddAmountEl.textContent = newAmount;
+  setWin(newAmount);
+  if (newAmount <= 0) {
+    state.ddActive = false;
+    ddPanel.className = "dd-panel";
+    setMsg("💥 没収… " + note);
+    sndLose();
+    setWin(0);
+    save(); refresh();
+    return;
+  }
+  if (newAmount > DD_LIMIT) {
+    ddCollect("上限到達！");
+    return;
+  }
+  setMsg(note + " 現在 " + newAmount + "枚。続けて挑戦する？");
+  save(); refresh();
+}
+function ddPlay(half) {
+  if (!state.ddActive || state.ddPending) return;
+  var amount = state.ddAmount;
+  var stake = half ? Math.floor(amount / 2) : amount;
+  if (stake <= 0) { setMsg("賭ける分がありません。コレクトしてね。", true); return; }
+  var dealer = drawSymbol();
+  var players = [drawSymbol(), drawSymbol(), drawSymbol()];
+  state.ddPending = { stake: stake, dealer: dealer, players: players };
+  ddDealerEl.innerHTML = symHTML(dealer);
+  ddDealerEl.dataset.sym = dealer;
+  ddDealerEl.style.color = TXTCOLOR[dealer] || "";
+  ddDealerEl.className = "dd-dealer" + (TXT[dealer] ? " txt" : "");
+  /* プレイヤーの3枚は選択するまで伏せ札（中身は内部データのみで保持） */
+  ddPickEls.forEach(function (el) {
+    el.textContent = "❓";
+    delete el.dataset.sym;
+    el.className = "dd-pick down";
+    el.style.color = "";
+  });
+  sndClick();
+  setMsg("ディーラーは " + NAME[dealer] + "。あなたの3リールは伏せ札 ― 1つ選んでタップ！");
+  refresh();
+}
+function ddPick(idx) {
+  var pend = state.ddPending;
+  if (!pend) return;
+  state.ddPending = null;
+  var pick = pend.players[idx];
+  /* 選択したら3枚とも公開し、選んだ1枚をハイライト */
+  ddPickEls.forEach(function (el, i) {
+    var p = pend.players[i];
+    el.innerHTML = symHTML(p);
+    el.dataset.sym = p;
+    el.style.color = TXTCOLOR[p] || "";
+    el.className = "dd-pick" + (TXT[p] ? " txt" : "") + (i === idx ? " sel" : " dim");
+  });
+  var r = ddResolve(state.ddAmount, pend.stake, pend.dealer, pick, pend.players);
+  var note;
+  if (r.result === "win") { sndWin(); note = "勝ち！ " + NAME[pick] + " ＞ " + NAME[pend.dealer] + "。"; }
+  else if (r.result === "draw") { sndClick(); note = "引分。 " + NAME[pick] + " ＝ " + NAME[pend.dealer] + "。"; }
+  else { note = "負け… " + NAME[pick] + " ＜ " + NAME[pend.dealer] + "。"; }
+  if (r.special) note += " ✨3リールに" + NAME[r.special] + "が揃ってスペシャルボーナス +" + r.bonus + "枚！";
+  ddFinish(r.newAmount, note);
+  refresh();
+}
+ddPickEls.forEach(function (el, i) { el.onclick = function () { ddPick(i); }; });
+function ddCollect(prefix) {
+  var amount = Math.min(state.ddAmount, MAX_PAYOUT);
+  state.credit += amount;
+  state.ddActive = false; state.ddAmount = 0; state.ddPending = null;
+  ddPanel.className = "dd-panel";
+  setMsg((prefix ? prefix + " " : "") + "💰 " + amount + "枚コレクト！");
+  setWin(amount);
+  save(); refresh();
+}
+document.getElementById("ddGoBtn").onclick = function () { ddPlay(false); };
+document.getElementById("ddHalfBtn").onclick = function () { ddPlay(true); };
+document.getElementById("ddCollectBtn").onclick = function () { if (!state.ddPending) ddCollect(""); };
+
+/* ダブルダウン中に再読み込みされた場合：金額表示つきでDDパネルへ復帰 */
+if (state.ddActive && state.ddAmount > 0) {
+  ddAmountEl.textContent = state.ddAmount;
+  ddDealerEl.textContent = "❓";
+  ddPickEls.forEach(function (el) { el.textContent = "❓"; el.className = "dd-pick down"; });
+  ddPanel.className = "dd-panel on";
+  setWin(state.ddAmount);
+  setMsg("ダブルダウン継続中 ― 現在の配当 " + state.ddAmount + "枚。挑戦するかコレクトしてね。");
+}
+
+refresh();
+</script>
+
+<script>
+/* ===== 広告ローテーション（ad-rotator.js を単一ファイル配布のためインライン化） ===== */
+/* Ad rotator (A8.net) — shared by game wrapper pages and /kichijitsu/.
+ *
+ * Each .ad-rotator element holds its creatives in <template> elements:
+ *   - On page load, one creative is shown at random.
+ *   - Every 20 seconds the next creative in the pool takes its place
+ *     (plain swap, no animation).
+ *   - Slots with data-pool="pc" / data-pool="sp" templates pick the pool by
+ *     viewport width (pc: >= 560px, sp: < 560px) and re-pick if it changes.
+ *     Slots whose templates are data-pool="all" always use the full pool.
+ *   - When a page has several slots, they share one random base index with a
+ *     per-slot offset, so two slots never start on the same creative.
+ *
+ * Creatives stay inside <template> until shown, so the A8 impression pixel
+ * (1x1) inside each creative only fires while that creative is on the page.
+ * The creative HTML itself is the untouched code issued by A8.net.
+ */
+(function () {
+  'use strict';
+  var ROTATE_MS = 20000;
+  var SP_QUERY = '(max-width: 559px)';
+
+  function poolFor(rotator) {
+    var wanted = window.matchMedia(SP_QUERY).matches ? 'sp' : 'pc';
+    var tpls = rotator.querySelectorAll('template[data-pool="' + wanted + '"]');
+    if (!tpls.length) tpls = rotator.querySelectorAll('template[data-pool="all"]');
+    if (!tpls.length) tpls = rotator.querySelectorAll('template');
+    return Array.prototype.slice.call(tpls);
+  }
+
+  function init(rotator, startIndex) {
+    var stage = rotator.querySelector('.ad-stage');
+    if (!stage) return;
+    var pool = [];
+    var idx = 0;
+    var timer = null;
+
+    function show(i) {
+      if (!pool.length) return;
+      idx = ((i % pool.length) + pool.length) % pool.length;
+      stage.textContent = '';
+      stage.appendChild(pool[idx].content.cloneNode(true));
+    }
+
+    function restart() {
+      pool = poolFor(rotator);
+      show(startIndex);
+      if (timer) { clearInterval(timer); timer = null; }
+      if (pool.length > 1) {
+        timer = setInterval(function () { show(idx + 1); }, ROTATE_MS);
+      }
+    }
+
+    restart();
+    var mq = window.matchMedia(SP_QUERY);
+    if (mq.addEventListener) mq.addEventListener('change', restart);
+    else if (mq.addListener) mq.addListener(restart);
+  }
+
+  function boot() {
+    var rotators = document.querySelectorAll('.ad-rotator');
+    var base = Math.floor(Math.random() * 1000);
+    Array.prototype.forEach.call(rotators, function (el, i) {
+      init(el, base + i);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<script>
+  /* 配当表の絵柄アイコン（リールと同じSVGを流し込む） */
+  Array.prototype.forEach.call(document.querySelectorAll(".symico"), function (el) {
+    el.innerHTML = SVG[el.getAttribute("data-sym")] || "";
+  });
+</script>
+</body>
+</html>
